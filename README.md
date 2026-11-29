@@ -92,7 +92,7 @@ Everything is an environment variable, listed with defaults in [.env.example](.e
 
 ## What is not verified
 
-Written plainly, as of the first build:
+Written plainly:
 
 - **NVIDIA (`nvenc`) has been run on a real graphics card:** an RTX 3080 (driver 610.88) under WSL2 Ubuntu, with a
   static ffmpeg build. `doctor` passed, and two real 21-minute episodes were converted at about 5.8 times real
@@ -101,8 +101,8 @@ Written plainly, as of the first build:
   (`videotoolbox`) are best-effort mappings, never run on that hardware.** `doctor` tells you at once if an
   encoder does not work.
 - **The swap has run end to end with a real ffmpeg and ffprobe** (`test/real/run.py`, the x265 processor encoder,
-  throwaway files), with local stand-ins for `ssh` and `scp`. Not against a real mergerfs pool, a real server over
-  ssh, or a real Jellyfin.
+  throwaway files), with local stand-ins for `ssh` and `scp`. The server half (the swap) has also run on one
+  real server with a mergerfs pool. A swap sent from the PC to a real server over ssh has not been tried.
 - **Native Windows 11 was tried with NVIDIA** (v0.1.1, an RTX 3080, a portable ffmpeg 9.1 build, Python 3.13): `doctor`, `candidates`,
   `plan`, one real conversion into a folder with spaces and an accented letter in its name, the STOP file, Ctrl+C (exit 130, no
   leftover file) and the resume all passed. **Not verified on Windows:** keeping the PC awake (the test machine was held awake by
