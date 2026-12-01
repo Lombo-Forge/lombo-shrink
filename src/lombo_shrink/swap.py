@@ -220,6 +220,7 @@ def swap_one(cfg: Config, e: Entry, *, apply: bool) -> SwapResult:
                 os.replace(tmp, final)
         else:
             os.replace(tmp, final)
+            _fsync_dir(final.parent)
             try:
                 if hold:
                     os.replace(orig, hold)
@@ -239,6 +240,20 @@ def swap_one(cfg: Config, e: Entry, *, apply: bool) -> SwapResult:
     _cleanup_staged(stage, e.staged)
     r.status = "swapped"
     return r
+
+
+def _fsync_dir(folder: Path) -> None:
+    """Make the new name durable before the old one is removed. Best effort: some filesystems cannot sync a folder."""
+    try:
+        fd = os.open(folder, os.O_RDONLY)
+    except OSError:
+        return
+    try:
+        os.fsync(fd)
+    except OSError:
+        pass
+    finally:
+        os.close(fd)
 
 
 def _post_swap(cfg: Config, paths: list[str]) -> str | None:

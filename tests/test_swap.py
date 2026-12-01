@@ -380,3 +380,14 @@ def test_cli_swap_rejects_a_bad_manifest(tmp_path, capsys):
     assert main(["swap", "--manifest", str(tmp_path / "missing.json"), "--result", "r"], s.env) == 2
     no_lib = {k: v for k, v in s.env.items() if k != "LOMBO_SHRINK_LIBRARY_DIR"}
     assert main(["swap", "--manifest", str(write_manifest(s)), "--result", "r"], no_lib) == 2
+
+
+def test_the_new_name_is_synced_before_an_original_with_another_name_is_removed(s, monkeypatch):
+    mp4 = s.lib / "m" / "Foo.mp4"
+    s.orig.rename(mp4)
+    seen = []
+    monkeypatch.setattr(swap, "_fsync_dir", lambda folder: seen.append((folder, mp4.exists(), s.orig.exists())))
+    r = swap.swap_one(s.cfg(), s.entry(path="m/Foo.mp4"), apply=True)
+    assert r.status == "swapped", r
+    assert seen == [(s.lib / "m", True, True)]
+    assert not mp4.exists()
