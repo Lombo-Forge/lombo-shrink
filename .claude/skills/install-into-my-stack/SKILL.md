@@ -23,3 +23,9 @@ Ask one question at a time and use the answers; never assume a layout.
 8. Never run the swap against their real library on your own: only when they say so, with their session open.
 
 If `doctor` fails, read the `troubleshoot` skill.
+
+## More than the basic install
+
+If they want Sonarr and Radarr to see a converted file at once (`SONARR_URLS`, `RADARR_URLS`, `ARR_LIBRARY_DIR`: `docs/how-it-works.md`, "The swap"), or LomboTier to stand down while files are converted (one shared `SESSION_FILE`, the hub's `docs/contracts.md`, C1). Fit it to their project (their web framework, their compose file), add a test on their side, and
+end with that page's checks. Every connection between the apps and a dashboard is mapped in
+https://github.com/Lombo-Forge/lombo/blob/main/docs/integrate.md.
