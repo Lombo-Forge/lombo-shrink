@@ -1,3 +1,3 @@
 """LomboShrink: a Lombo-Forge app for Jellyfin."""
 
-__version__ = "1.1.2"
+__version__ = "1.1.3"
