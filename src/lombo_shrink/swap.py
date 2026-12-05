@@ -27,7 +27,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import core, media
+from . import arr, core, media
 from .config import Config
 from .core import Entry
 
@@ -301,8 +301,8 @@ def run_swap(
                     )
     swapped = [r for r in results if r.status == "swapped"]
     if apply and swapped:
-        problem = _post_swap(cfg, [r.path for r in swapped])
-        if problem:
+        problems = [arr.rescan(cfg, changed) if cfg.arr_apps else None, _post_swap(cfg, changed)]
+        for problem in filter(None, problems):
             for r in swapped:
                 r.note = f"{r.note}; {problem}" if r.note else problem
     return results

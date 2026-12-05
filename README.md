@@ -122,8 +122,8 @@ Written plainly:
 - A library file that changes in the instant between the last re-check and the rename is not caught.
 - `KEEP_ORIGINALS` holds originals in `.lombo-shrink-holding` inside the library; tested with a simulated mount
   boundary, not a real separate mount.
-- Sonarr and Radarr are not told about a swap (only Jellyfin is, if configured). After a swap from
-  another container such as `.mp4`, rescan the title in the arr app.
+- The Sonarr and Radarr rescan after a swap (`SONARR_URLS`, `RADARR_URLS`) was tested against local stand-ins
+  answering their documented API; the same calls run on the author's server as a separate script.
 
 ## FAQ
 

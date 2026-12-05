@@ -73,6 +73,11 @@ On the PC, the output name of a non-mkv source keeps its extension (`A.mp4` beco
 With mergerfs, set `BRANCHES` to the library folder on each disk (colon separated) so the new file lands on the
 same disk as the original; writing through the pool path would let the pool's create policy choose a disk.
 
+After a real swap, Jellyfin (with `JELLYFIN_URL`) and Sonarr and Radarr (with `SONARR_URLS` or `RADARR_URLS`) are
+asked to rescan. Each swapped file is matched to the title whose folder holds it, by its path as those apps see the
+library (`ARR_LIBRARY_DIR`). One app down never stops the others, and a failed rescan is a note on the result, not a
+failed swap. `POST_SWAP_COMMAND` runs after that, for anything else.
+
 A repeat after a lost answer reports `skipped / already swapped` and counts as success, so the PC can clean up.
 
 ## Measured results

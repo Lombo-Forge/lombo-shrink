@@ -20,7 +20,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import __version__, batch, core, media, notify, probe, scan, session, ship, swap
+from . import __version__, arr, batch, core, media, notify, probe, scan, session, ship, swap
 from .config import Config, ConfigError, from_env
 from .jellyfin import Jellyfin, JellyfinError
 
@@ -89,6 +89,9 @@ def doctor(cfg: Config) -> int:
         tool = cfg.vmaf_ffmpeg or cfg.ffmpeg
         found = probe.has_vmaf(tool)
         line(found, "quality probe", f"{tool} has libvmaf" if found else f"{tool} has no libvmaf (set VMAF_FFMPEG)")
+    for kind, url, key in cfg.arr_apps:
+        err3 = arr.check(url, key)
+        line(err3 is None, kind.title(), f"{url} (key accepted; rescans after a swap)" if err3 is None else err3)
     line(True, "webhook", "set" if cfg.webhook_url else "not set (alerts are skipped)")
     return 0 if ok else 1
 

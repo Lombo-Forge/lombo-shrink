@@ -391,3 +391,83 @@ def test_the_new_name_is_synced_before_an_original_with_another_name_is_removed(
     assert r.status == "swapped", r
     assert seen == [(s.lib / "m", True, True)]
     assert not mp4.exists()
+
+
+class FakeArr:
+    """Sonarr or Radarr on localhost: lists titles, records commands."""
+
+    def __init__(self, listing: str, items: list[dict]):
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+
+        self.commands: list[dict] = []
+        outer = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def _reply(self, payload):
+                data = json.dumps(payload).encode()
+                self.send_response(200 if self.headers.get("X-Api-Key") == "k" else 401)
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def do_GET(self):
+                self._reply(items if self.path == f"/api/v3/{listing}" else {"version": "4"})
+
+            def do_POST(self):
+                outer.commands.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+                self._reply({})
+
+        self.server = HTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self.server.server_port}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+
+def test_a_real_swap_rescans_the_title_in_radarr_and_a_dry_run_does_not(s):
+    radarr = FakeArr("movie", [{"id": 7, "path": "/data/media/m"}, {"id": 8, "path": "/data/media/other"}])
+    sonarr = FakeArr("series", [])
+    s.env |= {
+        "LOMBO_SHRINK_RADARR_URLS": radarr.url,
+        "LOMBO_SHRINK_RADARR_API_KEYS": "k",
+        "LOMBO_SHRINK_SONARR_URLS": sonarr.url,
+        "LOMBO_SHRINK_SONARR_API_KEYS": "k",
+        "LOMBO_SHRINK_ARR_LIBRARY_DIR": "/data/media/",
+    }
+    swap.run_swap(s.cfg(), [s.entry()], apply=False, session_open=True)
+    assert radarr.commands == []
+    r = swap.run_swap(s.cfg(), [s.entry()], apply=True, session_open=True)
+    assert r[0].status == "swapped"
+    assert "rescan" not in r[0].note
+    assert radarr.commands == [{"name": "RefreshMovie", "movieIds": [7]}]
+    assert sonarr.commands == []
+
+
+def test_an_unreachable_or_unmatched_rescan_is_a_note_not_a_failed_swap(s):
+    s.env |= {
+        "LOMBO_SHRINK_SONARR_URLS": "http://127.0.0.1:9",
+        "LOMBO_SHRINK_SONARR_API_KEYS": "k",
+        "LOMBO_SHRINK_ARR_LIBRARY_DIR": "/data/media",
+    }
+    r = swap.run_swap(s.cfg(), [s.entry()], apply=True, session_open=True)
+    assert r[0].status == "swapped"
+    assert "rescan: sonarr http://127.0.0.1:9: URLError" in r[0].note
+    assert "1 file(s) match no Sonarr or Radarr title" in r[0].note
+
+
+@pytest.mark.parametrize(
+    ("extra", "word"),
+    [
+        ({"LOMBO_SHRINK_RADARR_URLS": "http://a,http://b", "LOMBO_SHRINK_RADARR_API_KEYS": "k"}, "one key per URL"),
+        ({"LOMBO_SHRINK_RADARR_URLS": "a.local", "LOMBO_SHRINK_RADARR_API_KEYS": "k"}, "full http"),
+        ({"LOMBO_SHRINK_SONARR_URLS": "http://a", "LOMBO_SHRINK_SONARR_API_KEYS": "k"}, "ARR_LIBRARY_DIR"),
+    ],
+)
+def test_bad_arr_settings_stop_at_start_up(s, extra, word):
+    from lombo_shrink.config import ConfigError
+
+    s.env |= extra
+    with pytest.raises(ConfigError, match=word):
+        s.cfg()

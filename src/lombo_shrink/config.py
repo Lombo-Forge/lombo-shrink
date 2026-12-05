@@ -58,6 +58,8 @@ class Config:
     vmaf_ffmpeg: str = ""  # an ffmpeg with libvmaf; empty means ffmpeg
     skip_file: str = ""  # a text file of library paths or folders to leave out of the list
     branch_margin_gb: tuple[tuple[str, float], ...] = ()  # (library folder, GB it keeps free) instead of margin_gb
+    arr_apps: tuple[tuple[str, str, str], ...] = ()  # (sonarr or radarr, url, key) rescanned after a real swap
+    arr_library_dir: str = ""  # the library as Sonarr and Radarr see it
 
 
 def _truthy(value: str, name: str) -> bool:
@@ -136,6 +138,29 @@ def from_env(env: dict[str, str]) -> Config:
                 f"{PREFIX}BRANCHES (got {part!r})"
             )
         margins[folder] = gb
+    arr_apps: list[tuple[str, str, str]] = []
+    lists = {
+        "sonarr": (get("SONARR_URLS"), get("SONARR_API_KEYS")),
+        "radarr": (get("RADARR_URLS"), get("RADARR_API_KEYS")),
+    }
+    for kind, (url_list, key_list) in lists.items():
+        urls = [u.strip().rstrip("/") for u in url_list.split(",") if u.strip()]
+        keys = [k.strip() for k in key_list.split(",") if k.strip()]
+        if len(urls) != len(keys) or "changeme" in keys:
+            raise ConfigError(
+                f"{PREFIX}{kind.upper()}_API_KEYS needs one key per URL in {PREFIX}{kind.upper()}_URLS, in the same "
+                f"order ({len(urls)} URL(s), {len(keys)} key(s)); find it in {kind.title()}: Settings > General"
+            )
+        for u in urls:
+            if urlparse(u).scheme not in {"http", "https"} or not urlparse(u).netloc:
+                raise ConfigError(f"{PREFIX}{kind.upper()}_URLS must be full http:// or https:// URLs, got {u!r}")
+        arr_apps += [(kind, u, k) for u, k in zip(urls, keys, strict=True)]
+    arr_library_dir = get("ARR_LIBRARY_DIR")
+    if arr_apps and not arr_library_dir.startswith("/"):
+        raise ConfigError(
+            f"{PREFIX}ARR_LIBRARY_DIR must be the library folder as Sonarr and Radarr see it (for example "
+            f"/data/media) when {PREFIX}SONARR_URLS or {PREFIX}RADARR_URLS is set"
+        )
     return Config(
         dry_run=_truthy(get("DRY_RUN", "true") or "true", "DRY_RUN"),
         library_dir=get("LIBRARY_DIR"),
@@ -160,6 +185,8 @@ def from_env(env: dict[str, str]) -> Config:
         quality_probe=_truthy(get("QUALITY_PROBE", "false"), "QUALITY_PROBE"),
         vmaf_ffmpeg=get("VMAF_FFMPEG"),
         branch_margin_gb=tuple(margins.items()),
+        arr_apps=tuple(arr_apps),
+        arr_library_dir=arr_library_dir,
         keep_originals=_truthy(get("KEEP_ORIGINALS", "false"), "KEEP_ORIGINALS"),
         margin_gb=number("MARGIN_GB", "20", kind=float, minimum=0, maximum=100000),
         require_session=_truthy(get("REQUIRE_SESSION", "true") or "true", "REQUIRE_SESSION"),
