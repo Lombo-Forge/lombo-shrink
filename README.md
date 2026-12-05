@@ -29,6 +29,7 @@ Dry run: 2 files with nvenc. Nothing was encoded. Set LOMBO_SHRINK_DRY_RUN=false
 - [Commands](#commands)
 - [How a file is kept safe](#how-a-file-is-kept-safe)
 - [Settings](#settings)
+- [What stays the same in 1.x](#what-stays-the-same-in-1x)
 - [What is not verified](#what-is-not-verified)
 - [FAQ](#faq)
 - [Contributing and licence](#contributing-and-licence)
@@ -89,6 +90,11 @@ More in [docs/how-it-works.md](docs/how-it-works.md).
 ## Settings
 
 Everything is an environment variable, listed with defaults in [.env.example](.env.example).
+
+## What stays the same in 1.x
+
+The command names and their options, the `LOMBO_SHRINK_*` setting names and what they mean will not change in 1.x. New commands, settings and fields can be added, and a new setting has a default that
+keeps the old behaviour. Something that has to go is named in the release notes of the release before it is removed.
 
 ## What is not verified
 
