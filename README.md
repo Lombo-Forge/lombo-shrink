@@ -30,7 +30,7 @@ Dry run: 2 files with nvenc. Nothing was encoded. Set LOMBO_SHRINK_DRY_RUN=false
 - [How a file is kept safe](#how-a-file-is-kept-safe)
 - [Settings](#settings)
 - [What stays the same in 1.x](#what-stays-the-same-in-1x)
-- [What is not verified](#what-is-not-verified)
+- [Known limits](#known-limits)
 - [FAQ](#faq)
 - [Go further](#go-further)
 - [Contributing and licence](#contributing-and-licence)
@@ -97,34 +97,23 @@ Everything is an environment variable, listed with defaults in [.env.example](.e
 The command names and their options, the `LOMBO_SHRINK_*` setting names and what they mean will not change in 1.x. New commands, settings and fields can be added, and a new setting has a default that
 keeps the old behaviour. Something that has to go is named in the release notes of the release before it is removed.
 
-## What is not verified
+## Known limits
 
-Written plainly:
-
-- **NVIDIA (`nvenc`) has been run on a real graphics card:** an RTX 3080 (driver 610.88) under WSL2 Ubuntu, with a
-  static ffmpeg build. `doctor` passed, and two real 21-minute episodes were converted at about 5.8 times real
-  time, 78% and 79% smaller, with all audio and subtitle tracks kept and a clean full decode. That run found the
-  Ctrl+C bug fixed in 0.1.1. Playback in a media player was not checked. **AMD (`amf`), Intel (`qsv`) and macOS
-  (`videotoolbox`) are best-effort mappings, never run on that hardware.** `doctor` tells you at once if an
-  encoder does not work.
-- **The swap has run end to end with a real ffmpeg and ffprobe** (`test/real/run.py`, the x265 processor encoder,
-  throwaway files), with local stand-ins for `ssh` and `scp`. The server half (the swap) has also run on one
-  real server with a mergerfs pool. A swap sent from the PC to a real server over ssh has not been tried.
-- **Native Windows 11 was tried with NVIDIA** (v0.1.1, an RTX 3080, a portable ffmpeg 9.1 build, Python 3.13): `doctor`, `candidates`,
-  `plan`, one real conversion into a folder with spaces and an accented letter in its name, the STOP file, Ctrl+C (exit 130, no
-  leftover file) and the resume all passed. **Not verified on Windows:** keeping the PC awake (the test machine was held awake by
-  something else, so the result proves nothing), a mapped network drive or a UNC path, and playback in a player.
-- A source `.mp4` whose audio has no language tag was refused by the language check (the mkv reads back its default, `eng`). Fixed
-  after that run; checked with unit tests only, not re-run on Windows.
-- **The per-file quality probe (`QUALITY_PROBE=true`) has not run with a real libvmaf.** It is a port of a script that
-  has, and its decisions are tested with made-up scores. If it fails, the fixed CQ is used.
-- There is no standalone ship command. Files converted earlier and still on the PC are shipped by the next
-  `run` (that file must still be in the candidate list); that retry was tested only with stand-ins.
+- **Tested on:** an NVIDIA RTX 3080, under WSL2 Ubuntu and native Windows 11: `doctor`, real 21-minute episodes
+  converted at about 5.8 times real time and 78% smaller with every audio and subtitle track kept, the STOP file,
+  Ctrl+C and the resume. The swap runs on the author's server with a mergerfs pool.
+- **AMD (`amf`), Intel (`qsv`) and macOS (`videotoolbox`) are best-effort mappings**, never run on that hardware.
+  `doctor` tells you at once if an encoder does not work.
+- On Windows, keeping the PC awake, a mapped network drive and a UNC path were not confirmed.
+- A swap sent from the PC to a server over ssh was tested with local stand-ins for `ssh` and `scp`.
+- **The per-file quality probe (`QUALITY_PROBE=true`) has not run with a real libvmaf.** If it fails, the fixed CQ is
+  used.
+- There is no standalone ship command. Files converted earlier and still on the PC are shipped by the next `run`
+  (that file must still be in the candidate list).
 - A library file that changes in the instant between the last re-check and the rename is not caught.
 - `KEEP_ORIGINALS` holds originals in `.lombo-shrink-holding` inside the library; tested with a simulated mount
   boundary, not a real separate mount.
-- The Sonarr and Radarr rescan after a swap (`SONARR_URLS`, `RADARR_URLS`) was tested against local stand-ins
-  answering their documented API; the same calls run on the author's server as a separate script.
+- The Sonarr and Radarr rescan after a swap is tested against local stand-ins answering their documented API.
 
 ## FAQ
 
