@@ -15,6 +15,8 @@ Re-encodes the H.264 files in your library to H.265 on your main PC with a discr
 (NVIDIA, AMD or Intel), then swaps the smaller files into the server's library, only after checking
 that nothing was lost. Works with any Jellyfin library; it needs no Jellyfin to run.
 
+![LomboShrink plan output: three H.264 files it would convert to H.265 with NVENC, and a dry-run note that nothing was encoded](docs/screenshot.png)
+
 ```
 $ lombo-shrink plan
 would convert movies/Big Film (2016)/Big Film (2016).mkv (21931 MB) with nvenc CQ 26
