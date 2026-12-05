@@ -32,6 +32,7 @@ Dry run: 2 files with nvenc. Nothing was encoded. Set LOMBO_SHRINK_DRY_RUN=false
 - [What stays the same in 1.x](#what-stays-the-same-in-1x)
 - [What is not verified](#what-is-not-verified)
 - [FAQ](#faq)
+- [Go further](#go-further)
 - [Contributing and licence](#contributing-and-licence)
 
 ## Install in a minute
@@ -134,6 +135,17 @@ Written plainly:
 **Will every device play H.265?** Most phones, TVs and Apple devices do; a device that cannot gets a transcode from Jellyfin, as with any H.265. Output is 10-bit, about 19% smaller than 8-bit at the same quality in the measurements, but needs Main 10 decoding.
 
 **What about originals that a torrent still seeds?** They are left out of the list by default (`SKIP_HARDLINKED`). If one is swapped anyway, only the library name changes; the torrent's data is untouched.
+
+## Go further
+
+The quick start above is the whole app; nothing here is needed to use it. When you want more:
+
+- **Tune it:** every setting is in [Settings](#settings) and [.env.example](.env.example).
+- **Build it into your own dashboard:** [docs/how-it-works.md](docs/how-it-works.md#the-swap): Sonarr and Radarr rescans and a command of your own after each swap, and the session file LomboTier reads to stand down.
+- **Change what it does:** open this repository in a coding agent and ask for the change; its `adapt` skill
+  (`.claude/skills/adapt/`) keeps the safety checks in place. How the code is laid out: [docs/architecture.md](docs/architecture.md).
+- **Wire it into a whole server**, next to the other Lombo-Forge apps, the way the author's is:
+  [the map](https://github.com/Lombo-Forge/lombo/blob/main/docs/integrate.md).
 
 ## Contributing and licence
 
