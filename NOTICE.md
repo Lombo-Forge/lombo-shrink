@@ -16,4 +16,4 @@ works with.
   ffmpeg's `libvmaf` filter. No VMAF code is included.
 - With `SHIP_TARGET` set, files go from the PC to the server with `ssh` and `scp` ([OpenSSH](https://www.openssh.com), BSD-style licences), run
   as separate programs; both commands are settings. No OpenSSH code is included.
-- Talks to Jellyfin, Sonarr and Radarr over their HTTP APIs, as documented by those projects. No code from them is included.
+- Talks to Jellyfin (GPL-2.0), Sonarr (GPL-3.0) and Radarr (GPL-3.0) over their HTTP APIs, as documented by those projects. No code from them is included.
