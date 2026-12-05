@@ -8,7 +8,12 @@ works with.
 
 ## Credits
 
-Add third-party data, fonts, icons and code here, with their licences. Examples to keep when used:
-
-- Cinzel (type for banners): SIL Open Font License 1.1.
-- DB-IP Lite country data: CC BY 4.0, "IP geolocation by DB-IP.com". Download it at run time; never commit the file.
+- Cinzel (type for the banner and icon artwork): SIL Open Font License 1.1.
+- Encoding and checking are done by [FFmpeg](https://ffmpeg.org)'s `ffmpeg` and `ffprobe` (LGPL-2.1-or-later; builds with
+  GPL parts are GPL-2.0-or-later), run as separate programs. The container image installs Debian's `ffmpeg` package, a
+  GPL build whose source is available from Debian. No FFmpeg code is included in this repository.
+- The optional quality probe (`QUALITY_PROBE=true`) measures picture quality with VMAF (BSD-2-Clause-Patent) through
+  ffmpeg's `libvmaf` filter. No VMAF code is included.
+- With `SHIP_TARGET` set, files go from the PC to the server with `ssh` and `scp` ([OpenSSH](https://www.openssh.com), BSD-style licences), run
+  as separate programs; both commands are settings. No OpenSSH code is included.
+- Talks to Jellyfin, Sonarr and Radarr over their HTTP APIs, as documented by those projects. No code from them is included.
